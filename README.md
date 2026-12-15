@@ -37,6 +37,19 @@ The diagram groups the six business services by responsibility. The gateway rout
 | Notifications | [Notification service](./founderlink-notification-service) | Handles notifications. |
 | Infrastructure | [Registry](./founderlink-service-registry) and [config server](./founderlink-config-server) | Provide service discovery and central configuration. |
 
+## API reference
+
+The six controllers define **41 application endpoints**. The count excludes three test routes. Paths below are relative to each controller prefix, before any gateway prefix. A dash means the controller root. Braces mark path variables.
+
+| Controller prefix | GET | POST | PUT | DELETE |
+| --- | --- | --- | --- | --- |
+| `/auth` (4) | | /register, /login, /refresh | /admin/users/{id}/block | |
+| `/users` (5) | /profile, /{id}, /all, /search | /profile | | |
+| `/startups` (10) | —, /my, /{id}, /followed | —, /{id}/follow | /{id}, /approve/{id}, /reject/{id} | /{id} |
+| `/investments` (11) | /me, /requests, /requests/pending, /startup/{startupId}, /startup/{startupId}/total | —, /request | /{id}/accept-request, /{id}/reject-request, /{id}/approve, /{id}/reject | |
+| `/teams` (9) | /requests/{startupId}, /startup/{startupId}, /requests/me | /invite, /join | /invite/{id}/accept, /invite/{id}/reject, /request/{id}/accept, /request/{id}/reject | |
+| `/notifications` (2) | — | | /read/{id} | |
+
 ## Prepare a local checkout
 
 ```sh
