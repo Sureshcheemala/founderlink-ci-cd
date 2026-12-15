@@ -1,5 +1,23 @@
 # FounderLink
 
+FounderLink helps startup teams collaborate and manage investments. The web app sends API requests through a gateway to a set of Java and Spring Boot services.
+
+## Where to start
+
+| Area | Directory | Responsibility |
+| --- | --- | --- |
+| Web app | [Frontend](./founderlink-frontend) | Serves the interface and forwards API requests to the gateway. |
+| Request routing | [API gateway](./founderlink-api-gateway) | Routes requests to backend services. |
+| Accounts | [Auth](./founderlink-auth-service) and [users](./founderlink-user-service) | Handle sign-in and user records. |
+| Collaboration | [Startups](./founderlink-startup-service) and [teams](./founderlink-team-service) | Manage startup and team information. |
+| Investments | [Investment service](./founderlink-investment-service) | Handles investment operations. |
+| Notifications | [Notification service](./founderlink-notification-service) | Handles notifications. |
+| Infrastructure | [Registry](./founderlink-service-registry) and [config server](./founderlink-config-server) | Provide service discovery and central configuration. |
+
+## Build and deployment
+
+[GitHub Actions](./.github/workflows) builds and publishes container images on pushes to main. [Docker Compose](./docker-compose.yml) defines how the services run together. See the deployment instructions below for environment variables and credentials.
+
 ## Deployment configuration
 
 The Spring Config Server reads the separate [FounderLink configuration repository](https://github.com/Sureshcheemala/founderlink-config-ci-cd). Docker Compose supplies database and broker credentials to the config server from the deployment environment. Copy `.env.example` to `.env` and fill in the required values before starting Compose. Keep `.env` outside Git.
