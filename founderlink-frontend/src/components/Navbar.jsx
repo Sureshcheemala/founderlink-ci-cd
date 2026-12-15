@@ -48,6 +48,10 @@ const Navbar = () => {
                   Dashboard
                 </Link>
 
+                {user?.role === "ADMIN" && (
+                  <Link to="/admin-dashboard" className={isActive("/admin-dashboard")}>Admin Dashboard</Link>
+                )}
+
                 {user?.role === "FOUNDER" && (
                   <>
                     <Link to="/my-startups" className={isActive("/my-startups")}>

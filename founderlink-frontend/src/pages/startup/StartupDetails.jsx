@@ -5,7 +5,7 @@ import { getStartupById } from "../../services/startupService";
 import { getTeam, requestToJoin, inviteCofounder, getStartupRequests, acceptRequest, rejectRequest } from "../../services/teamService";
 import { getStartupInvestments, getStartupFundingTotal } from "../../services/investmentService";
 import { searchUsers } from "../../services/userService";
-import { FiUsers, FiBriefcase, FiTarget, FiMail, FiArrowLeft, FiGlobe, FiLinkedin, FiCpu, FiPlus, FiSearch, FiCheck, FiX } from "react-icons/fi";
+import { FiUsers, FiBriefcase, FiTarget, FiMail, FiArrowLeft, FiGlobe, FiLinkedin, FiCpu, FiPlus, FiSearch, FiCheck, FiX, FiDollarSign } from "react-icons/fi";
 
 const StartupDetails = () => {
   const { id } = useParams();
@@ -15,6 +15,7 @@ const StartupDetails = () => {
   const [startup, setStartup] = useState(null);
   const [team, setTeam] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [investments, setInvestments] = useState([]);
   const [totalFunding, setTotalFunding] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -34,6 +35,7 @@ const StartupDetails = () => {
       setTotalFunding(totalRes.data);
       if (user?.role === "FOUNDER" && res.data.founderEmail === user?.email) {
         const invRes = await getStartupInvestments(id);
+        setInvestments(invRes.data);
         const reqRes = await getStartupRequests(id);
         setRequests(reqRes.data);
       }
@@ -86,7 +88,7 @@ const StartupDetails = () => {
   const fundingPercent = Math.min(Math.round((totalFunding / startup.fundingGoal) * 100), 100);
   const isOwner = user?.email === startup.founderEmail;
 
-  const tabs = ["overview", "team", isOwner && "recruitment", isOwner && "management"].filter(Boolean);
+  const tabs = ["overview", "team", isOwner && "recruitment", isOwner && "management", isOwner && "investments"].filter(Boolean);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 transition-colors duration-300">
@@ -130,11 +132,10 @@ const StartupDetails = () => {
               <button onClick={handleJoinRequest} className="btn-primary flex-1 md:flex-none py-3 px-6">Request to Join</button>
             )}
             {isOwner && (
-              <>
-                <button onClick={() => navigate(`/founder/startup/${startup.id}/request`)} className="btn-primary flex-1 md:flex-none py-3 px-6">Request Funding</button>
-                <button onClick={() => navigate(`/founder/startup/${startup.id}/investments`)} className="btn-secondary flex-1 md:flex-none py-3 px-6">View Investments</button>
+              <div className="flex gap-3 w-full md:w-auto">
+                <button onClick={() => navigate(`/founder/startup/${startup.id}/request`)} className="btn-primary flex-1 md:flex-none py-3 px-6">Request Investment</button>
                 <button onClick={() => navigate(`/founder/edit/${startup.id}`)} className="btn-secondary flex-1 md:flex-none py-3 px-6">Manage Profile</button>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -209,14 +210,22 @@ const StartupDetails = () => {
                   <p className="text-slate-500 italic py-8 text-center col-span-2 text-sm">No additional team members yet.</p>
                 ) : (
                   team.map((m) => (
-                    <div key={m.id} className="flex items-center gap-5 p-5 rounded-xl bg-slate-50 dark:bg-transparent border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-emerald-500/30 transition-colors duration-300">
-                      <div className="w-12 h-12 rounded-full bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-emerald-500 font-bold transition-colors duration-300">
-                        {m.userEmail[0].toUpperCase()}
+                    <div key={m.id} className="flex items-center justify-between p-5 rounded-xl bg-slate-50 dark:bg-transparent border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-emerald-500/30 transition-colors duration-300">
+                      <div className="flex items-center gap-5">
+                        <div className="w-12 h-12 rounded-full bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-emerald-500 font-bold transition-colors duration-300">
+                          {m.userEmail[0].toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-white transition-colors duration-300">{m.userEmail}</p>
+                          <p className="text-[10px] text-slate-500 dark:text-emerald-500 font-black uppercase tracking-widest mt-0.5 transition-colors duration-300">{m.role}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-bold text-slate-900 dark:text-white transition-colors duration-300">{m.userEmail}</p>
-                        <p className="text-[10px] text-slate-500 dark:text-emerald-500 font-black uppercase tracking-widest mt-0.5 transition-colors duration-300">{m.role}</p>
-                      </div>
+                      <button
+                        onClick={() => navigate(`/users/${m.userId || m.id}`)}
+                        className="text-[10px] font-black text-slate-400 hover:text-emerald-500 uppercase tracking-widest transition-colors"
+                      >
+                        Profile
+                      </button>
                     </div>
                   ))
                 )}
@@ -251,18 +260,20 @@ const StartupDetails = () => {
                   <div className="space-y-4">
                     {searchResults.map((u) => (
                       <div key={u.id} className="flex items-center justify-between p-5 rounded-xl bg-slate-50 dark:bg-transparent border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-emerald-500/30 transition-all duration-300">
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate(`/users/${u.id}`)}>
                           <div className="w-11 h-11 rounded-full bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-emerald-500 font-bold transition-colors duration-300">
                             {u.name?.[0] || u.email[0]}
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-white transition-colors duration-300">{u.name || u.email}</p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">{u.skills || "No skills listed"}</p>
+                            <p className="font-bold text-slate-900 dark:text-white hover:text-emerald-500 transition-colors">{u.name || u.email}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">{u.skills || "No skills listed"}</p>
                           </div>
                         </div>
-                        <button onClick={() => handleInvite(u.email)} className="btn-primary py-1.5 px-5 text-xs flex items-center gap-2">
-                          <FiPlus /> Invite
-                        </button>
+                        <div className="flex gap-2">
+                          <button onClick={() => handleInvite(u.email)} className="btn-primary py-1.5 px-5 text-xs flex items-center gap-2">
+                            <FiPlus /> Invite
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -296,6 +307,50 @@ const StartupDetails = () => {
                       <div className="flex gap-3">
                         <button onClick={() => handleRequestAction(req.id, "accept")} className="bg-green-600 text-white px-5 py-2 rounded-lg font-bold text-sm hover:bg-green-700 transition flex items-center gap-1.5"><FiCheck /> Accept</button>
                         <button onClick={() => handleRequestAction(req.id, "reject")} className="text-red-600 hover:text-red-700 font-bold text-sm px-5 py-2 border border-red-200 dark:border-red-900/30 bg-white dark:bg-transparent rounded-lg transition flex items-center gap-1.5"><FiX /> Decline</button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* INVESTMENTS */}
+          {activeTab === "investments" && isOwner && (
+            <div className="card">
+              <div className="flex justify-between items-center mb-8 border-b border-slate-100 dark:border-white/5 pb-4">
+                <h2 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest transition-colors duration-300">Capital commitments</h2>
+                <button onClick={() => navigate(`/founder/startup/${startup.id}/request`)} className="btn-primary py-1.5 px-4 text-[10px]">New Proposal</button>
+              </div>
+              <div className="space-y-4">
+                {investments.length === 0 ? (
+                  <div className="py-12 text-center border-2 border-dashed border-slate-100 dark:border-white/5 rounded-xl">
+                    <FiDollarSign className="text-4xl text-slate-200 dark:text-slate-700 mx-auto mb-3 transition-colors duration-300" />
+                    <p className="text-slate-400 text-sm font-medium">No investments recorded.</p>
+                  </div>
+                ) : (
+                  investments.map((inv) => (
+                    <div key={inv.id} className="flex items-center justify-between p-6 rounded-xl bg-slate-50 dark:bg-[#0B0F0E]/50 border border-slate-100 dark:border-white/5 transition-colors duration-300">
+                      <div className="flex items-center gap-5">
+                        <div className="w-11 h-11 rounded-lg bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold text-slate-700 dark:text-emerald-500 shadow-sm transition-colors duration-300">
+                          <FiMail />
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-white text-sm transition-colors duration-300">{inv.investorEmail}</p>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest mt-0.5 transition-colors duration-300">₹{inv.amount.toLocaleString()}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className={`badge text-[10px] ${
+                          inv.status === "APPROVED" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-500" :
+                          inv.status === "PENDING" ? "bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-500" :
+                          "bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-500"
+                        }`}>
+                          {inv.status}
+                        </span>
+                        {inv.status === "PENDING" && (
+                          <button onClick={() => navigate(`/founder/startup/${startup.id}/investments`)} className="text-xs font-bold text-blue-600 dark:text-emerald-400 hover:underline">Manage</button>
+                        )}
                       </div>
                     </div>
                   ))

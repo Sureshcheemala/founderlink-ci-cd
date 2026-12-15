@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.cloud.gateway.filter.*;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 
@@ -24,7 +25,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
 	    String path = exchange.getRequest().getURI().getPath();
 	    
-	    if (isPublicPath(path)) {
+	    if (HttpMethod.OPTIONS.equals(exchange.getRequest().getMethod()) || isPublicPath(path)) {
 	        return chain.filter(exchange);
 	    }
 
@@ -53,6 +54,10 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 	    List<String> roles = jwtUtil.extractRolesFromClaims(claims);
 
 	    String rolesHeader = String.join(",", roles);
+	    if (roles.isEmpty()) {
+	        exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+	        return exchange.getResponse().setComplete();
+	    }
 
 	    ServerWebExchange mutatedExchange = exchange.mutate()
 	    	    .request(exchange.getRequest().mutate()
@@ -65,7 +70,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 	}
 	
 	private boolean isPublicPath(String path) {
-	    return path.startsWith("/auth") ||
+	    return path.equals("/auth/login") || path.equals("/auth/register") || path.equals("/auth/refresh") ||
 
 	           path.startsWith("/swagger-ui") ||
 	           path.contains("/v3/api-docs") ||

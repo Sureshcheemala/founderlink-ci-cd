@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 // 🔥 helper to get stored auth
 const getStoredAuth = () => {
   const token = localStorage.getItem("token");
+  const refreshToken = localStorage.getItem("refreshToken");
   const email = localStorage.getItem("email");
   const role = localStorage.getItem("role");
 
@@ -10,6 +11,7 @@ const getStoredAuth = () => {
     return {
       user: { email, role },
       token,
+      refreshToken,
       isAuthenticated: true,
     };
   }
@@ -17,6 +19,7 @@ const getStoredAuth = () => {
   return {
     user: null,
     token: null,
+    refreshToken: null,
     isAuthenticated: false,
   };
 };
@@ -35,20 +38,30 @@ const authSlice = createSlice({
   reducers: {
 
     loginSuccess: (state, action) => {
-      const { token, email, role } = action.payload;
+      const { token, refreshToken, email, role } = action.payload;
 
       state.token = token;
+      state.refreshToken = refreshToken;
       state.user = { email, role };
       state.isAuthenticated = true;
 
       localStorage.setItem("token", token);
+      if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
       localStorage.setItem("email", email);
       localStorage.setItem("role", role);
+    },
+
+    tokenRefreshed: (state, action) => {
+      state.token = action.payload.token;
+      state.refreshToken = action.payload.refreshToken;
+      localStorage.setItem("token", action.payload.token);
+      localStorage.setItem("refreshToken", action.payload.refreshToken);
     },
 
     logout: (state) => {
       state.user = null;
       state.token = null;
+      state.refreshToken = null;
       state.isAuthenticated = false;
 
       // 🔥 clear all auth-related storage
@@ -71,6 +84,7 @@ const authSlice = createSlice({
 
 export const {
   loginSuccess,
+  tokenRefreshed,
   logout,
   setLoading,
   setError,

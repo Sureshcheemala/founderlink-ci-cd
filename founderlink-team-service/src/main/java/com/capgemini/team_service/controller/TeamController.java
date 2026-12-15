@@ -82,7 +82,7 @@ public class TeamController {
 
     // View team
     @GetMapping("/startup/{startupId}")
-    @PreAuthorize("hasAnyRole('FOUNDER', 'COFOUNDER', 'INVESTOR')")
+    @PreAuthorize("hasAnyRole('FOUNDER', 'COFOUNDER', 'INVESTOR', 'ADMIN')")
     public List<Team> getTeam(@PathVariable("startupId") Long startupId) {
 
         return teamService.getStartupTeam(startupId);

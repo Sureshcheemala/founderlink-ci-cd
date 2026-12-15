@@ -14,6 +14,9 @@ services:
     image: sureshcheemala/founderlink-config-server:latest
     env_file:
       - .env
+    environment:
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
     ports:
       - "${CONFIG_PORT}:8888"
     networks:
@@ -213,6 +216,10 @@ services:
     ports:
       - "80:80"
     restart: unless-stopped
+    depends_on:
+      - api-gateway
+    networks:
+      - micro-net
 
   mysql:
     image: mysql:8
@@ -232,6 +239,9 @@ services:
 
   rabbitmq:
     image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
     ports:
       - "5672:5672"
       - "15672:15672"

@@ -7,6 +7,9 @@ import { store } from "./store/store";
 import { RouterProvider } from "react-router-dom";
 import router from "./router/router";
 import { ThemeProvider } from "./context/ThemeContext";
+import { injectStore } from "./services/api";
+
+injectStore(store);
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <Provider store={store}>

@@ -88,7 +88,7 @@ public class StartupController {
     }
     
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('FOUNDER','INVESTOR','COFOUNDER')")
+    @PreAuthorize("hasAnyRole('FOUNDER','INVESTOR','COFOUNDER','ADMIN')")
     public Startup getStartupById(@PathVariable("id") Long id) {
         return startupService.getStartupById(id);
     }

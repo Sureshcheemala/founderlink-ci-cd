@@ -27,7 +27,12 @@ const Login = () => {
     try {
       setLoading(true);
       const res = await login({ email: email.trim(), password: password.trim() });
-      dispatch(loginSuccess({ token: res.data.accessToken, email, role: res.data.role }));
+      dispatch(loginSuccess({
+        token: res.data.accessToken,
+        refreshToken: res.data.refreshToken,
+        email,
+        role: res.data.role
+      }));
       try {
         const profileRes = await getProfile();
         navigate(profileRes.data ? "/dashboard" : "/profile/edit");
@@ -143,7 +148,7 @@ const Login = () => {
               Don't have an account?{" "}
               <button onClick={() => navigate("/register")}
                 className="text-slate-800 dark:text-emerald-400 hover:underline font-bold transition-colors duration-300">
-                Create one free
+                Create one for free
               </button>
             </p>
           </div>

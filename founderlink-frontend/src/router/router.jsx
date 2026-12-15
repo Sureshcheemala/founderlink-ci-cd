@@ -9,6 +9,7 @@ import Layout from "../components/Layout";
 import ProtectedRoute from "../components/ProtectedRoute";
 import RoleProtectedRoute from "../components/RoleProtectedRoute";
 
+import AdminDashboard from "../pages/dashboard/AdminDashboard";
 import FounderDashboard from "../pages/dashboard/FounderDashboard";
 import InvestorDashboard from "../pages/dashboard/InvestorDashboard";
 import CofounderDashboard from "../pages/dashboard/CofounderDashboard";
@@ -68,6 +69,11 @@ const router = createBrowserRouter([
             <Dashboard />
           </ProtectedRoute>
         ),
+      },
+
+      {
+        path: "admin-dashboard",
+        element: <RoleProtectedRoute allowedRoles={["ADMIN"]}><AdminDashboard /></RoleProtectedRoute>,
       },
 
       // Founder Routes
