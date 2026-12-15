@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getMyInvestments } from "../../services/investmentService";
 import { getStartupById } from "../../services/startupService";
 import { useNavigate } from "react-router-dom";
-import { FiArrowRight, FiPieChart, FiTrendingUp } from "react-icons/fi";
+import { FiArrowRight, FiPieChart,  } from "react-icons/fi";
 
 const STATUS_STYLES = {
   APPROVED: "bg-green-100 dark:bg-emerald-500/10 text-green-700 dark:text-emerald-400 border border-green-200 dark:border-emerald-500/20",

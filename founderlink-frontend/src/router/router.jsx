@@ -170,11 +170,11 @@ const router = createBrowserRouter([
       },
       {
         path: "founder/startup/:startupId/request",
-        element: <SelectInvestor />
+        element: <RoleProtectedRoute allowedRoles={["FOUNDER"]}><SelectInvestor /></RoleProtectedRoute>
       },
       {
         path: "founder/startup/:startupId/request/:email",
-        element: <RequestFunding />
+        element: <RoleProtectedRoute allowedRoles={["FOUNDER"]}><RequestFunding /></RoleProtectedRoute>
       },
       {
         path: "investor/requests",

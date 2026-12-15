@@ -1,6 +1,7 @@
 package com.capgemini.user_service.controller;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ public class UserProfileController {
 	@PostMapping("/profile")
 	public UserProfile createOrUpdateProfile(
 	        Authentication authentication,
-	        @RequestBody UserProfileRequest request) {
+	        @Valid @RequestBody UserProfileRequest request) {
 
 	    String email = authentication.getName();
 	    return userService.createOrUpdateProfile(email, request);
@@ -38,7 +39,7 @@ public class UserProfileController {
 	
 	@GetMapping("/{id}")
 	@PreAuthorize("hasAnyRole('FOUNDER','INVESTOR','COFOUNDER','ADMIN')")
-	public UserProfile getUserById(@PathVariable("id") Long id) {
+	public UserProfile getUserById(@PathVariable("id") @jakarta.validation.constraints.Positive Long id) {
 	    return userService.getUserById(id);
 	}
 	

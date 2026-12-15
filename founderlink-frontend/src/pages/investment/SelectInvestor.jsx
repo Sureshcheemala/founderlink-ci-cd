@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllUsers } from "../../services/userService";
-import { FiSearch, FiUser, FiArrowLeft, FiPlus } from "react-icons/fi";
+import { FiSearch, FiArrowLeft, FiPlus } from "react-icons/fi";
 
 const SelectInvestor = () => {
   const { startupId } = useParams();
@@ -16,7 +16,7 @@ const SelectInvestor = () => {
       try {
         setLoading(true);
         const res = await getAllUsers();
-        const filtered = res.data.filter((u) => u.role === "INVESTOR");
+        const filtered = res.data.filter((u) => u.role?.replace(/^ROLE_/, "") === "INVESTOR");
         setInvestors(filtered);
       } catch {
         console.error("Failed to load investor directory.");
@@ -28,7 +28,7 @@ const SelectInvestor = () => {
   }, []);
 
   const filteredList = investors.filter((i) =>
-    i.email.toLowerCase().includes(search.toLowerCase())
+    (i.email || "").toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -70,7 +70,7 @@ const SelectInvestor = () => {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 font-bold group-hover:bg-slate-100 group-hover:text-slate-900 transition-colors">
-                  {inv.email[0].toUpperCase()}
+                  {(inv.email?.[0] || "?").toUpperCase()}
                 </div>
                 <div>
                   <p className="font-bold text-slate-900 text-lg">{inv.email}</p>
@@ -79,7 +79,7 @@ const SelectInvestor = () => {
               </div>
 
               <button
-                onClick={() => navigate(`/founder/startup/${startupId}/request/${inv.email}`)}
+                onClick={() => navigate(`/founder/startup/${startupId}/request/${encodeURIComponent(inv.email)}`)}
                 className="btn-primary py-2.5 px-8 text-sm flex items-center gap-2"
               >
                 <FiPlus /> Initiate Proposal

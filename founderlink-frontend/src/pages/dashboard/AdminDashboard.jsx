@@ -19,7 +19,8 @@ const AdminDashboard = () => {
         getStartups({ size: 100 })
       ]);
       setUsers(usersRes.data);
-      setStartups(startupsRes.data.content || []);
+      if (!Array.isArray(startupsRes.data?.content)) throw new Error("Invalid startup page response");
+      setStartups(startupsRes.data.content);
     } catch (err) {
       console.error("Failed to fetch admin data", err);
     } finally {
@@ -28,7 +29,8 @@ const AdminDashboard = () => {
   };
 
   useEffect(() => {
-    fetchData();
+    const timer = setTimeout(fetchData, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleApprove = async (id) => {
@@ -36,7 +38,7 @@ const AdminDashboard = () => {
     try {
       await approveStartup(id);
       fetchData();
-    } catch (err) {
+    } catch {
       alert("Failed to approve startup");
     }
   };
@@ -46,7 +48,7 @@ const AdminDashboard = () => {
     try {
       await rejectStartup(id);
       fetchData();
-    } catch (err) {
+    } catch {
       alert("Failed to reject startup");
     }
   };
@@ -59,9 +61,9 @@ const AdminDashboard = () => {
 
   const stats = {
     totalUsers: users.length,
-    founders: users.filter(u => u.role === "FOUNDER").length,
-    investors: users.filter(u => u.role === "INVESTOR").length,
-    cofounders: users.filter(u => u.role === "COFOUNDER").length,
+    founders: users.filter(u => u.role?.replace(/^ROLE_/, "") === "FOUNDER").length,
+    investors: users.filter(u => u.role?.replace(/^ROLE_/, "") === "INVESTOR").length,
+    cofounders: users.filter(u => u.role?.replace(/^ROLE_/, "") === "COFOUNDER").length,
     totalStartups: startups.length,
     pendingStartups: startups.filter(s => s.status === "PENDING").length,
   };
@@ -224,8 +226,8 @@ const AdminDashboard = () => {
               </div>
               <div className="flex justify-between items-center border-t border-slate-100 dark:border-white/5 pt-4">
                 <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-widest ${
-                  u.role === "FOUNDER" ? "bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400" :
-                  u.role === "INVESTOR" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-500" :
+                  u.role?.replace(/^ROLE_/, "") === "FOUNDER" ? "bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400" :
+                  u.role?.replace(/^ROLE_/, "") === "INVESTOR" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-500" :
                   "bg-purple-100 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400"
                 }`}>
                   {u.role}

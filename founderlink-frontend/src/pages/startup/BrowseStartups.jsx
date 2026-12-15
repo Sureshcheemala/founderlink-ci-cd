@@ -8,10 +8,12 @@ import { FiBriefcase, FiTrendingUp } from "react-icons/fi";
 const BrowseStartups = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { startups, loading, error, page, totalPages } = useSelector(state => state.startups);
+  const { startups, status, error, page, totalPages } = useSelector(state => state.startups);
+  const role = useSelector(state => state.auth.user?.role);
+  const loading = status === "loading";
   const filters = useSelector(state => state.startupFilters);
 
-  useEffect(() => { dispatch(fetchStartups(filters, 0)); }, [filters, dispatch]);
+  useEffect(() => { dispatch(fetchStartups({ filters, page: 0 })); }, [filters, dispatch]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 transition-colors duration-300">
@@ -53,7 +55,7 @@ const BrowseStartups = () => {
           <div key={s.id} className="card group flex flex-col h-full hover:border-slate-400 dark:hover:border-emerald-500/30 duration-300">
             <div className="flex justify-between items-start mb-5">
               <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-[#0B0F0E] flex items-center justify-center text-lg font-bold text-slate-600 dark:text-emerald-500 border border-slate-200 dark:border-white/10 transition-colors duration-300">
-                {s.name[0]}
+                {s.name?.[0] || "?"}
               </div>
               <span className="badge">{s.stage}</span>
             </div>
@@ -69,17 +71,17 @@ const BrowseStartups = () => {
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5 transition-colors duration-300">Target</p>
-                  <p className="text-slate-900 dark:text-white font-bold transition-colors duration-300">₹{s.fundingGoal.toLocaleString()}</p>
+                  <p className="text-slate-900 dark:text-white font-bold transition-colors duration-300">₹{(s.fundingGoal ?? 0).toLocaleString()}</p>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => navigate(`/startup/${s.id}`)}
                     className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-bold px-3 py-1.5 text-xs border border-slate-200 dark:border-white/10 rounded-md hover:bg-slate-50 dark:hover:bg-white/5 transition-all duration-300">
                     View
                   </button>
-                  <button onClick={() => navigate(`/invest/${s.id}`)}
+                  {role === "INVESTOR" && <button onClick={() => navigate(`/invest/${s.id}`)}
                     className="btn-primary px-4 py-1.5 text-xs">
                     Invest
-                  </button>
+                  </button>}
                 </div>
               </div>
             </div>
@@ -89,10 +91,10 @@ const BrowseStartups = () => {
 
       {!loading && totalPages > 1 && (
         <div className="flex justify-center items-center mt-14 gap-4">
-          <button disabled={page === 0} onClick={() => dispatch(fetchStartups(filters, page - 1))}
+          <button disabled={page === 0} onClick={() => dispatch(fetchStartups({ filters, page: page - 1 }))}
             className="btn-secondary px-6 text-sm disabled:opacity-40">← Previous</button>
           <span className="text-sm font-bold text-slate-500 dark:text-slate-400 transition-colors duration-300">Page {page + 1} of {totalPages}</span>
-          <button disabled={page + 1 >= totalPages} onClick={() => dispatch(fetchStartups(filters, page + 1))}
+          <button disabled={page + 1 >= totalPages} onClick={() => dispatch(fetchStartups({ filters, page: page + 1 }))}
             className="btn-secondary px-6 text-sm disabled:opacity-40">Next →</button>
         </div>
       )}

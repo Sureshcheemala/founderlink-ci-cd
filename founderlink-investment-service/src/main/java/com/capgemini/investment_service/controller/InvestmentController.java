@@ -19,6 +19,7 @@ import com.capgemini.investment_service.entity.Investment;
 import com.capgemini.investment_service.service.InvestmentService;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/investments")
@@ -30,7 +31,7 @@ public class InvestmentController {
 	// Only investors can invest
 	@PostMapping
 	@PreAuthorize("hasRole('INVESTOR')")
-	public Investment invest(Authentication authentication, @RequestBody InvestmentRequest request) {
+	public Investment invest(Authentication authentication, @Valid @RequestBody InvestmentRequest request) {
 		String email = authentication.getName();
 		return investmentService.createInvestment(email, request);
 	}
@@ -45,14 +46,14 @@ public class InvestmentController {
 	// Investor accepts invest requests
 	@PutMapping("/{id}/accept-request")
 	@PreAuthorize("hasRole('INVESTOR')")
-	public Investment acceptRequest(@PathVariable("id") Long id, Authentication auth) {
+	public Investment acceptRequest(@PathVariable("id") @jakarta.validation.constraints.Positive Long id, Authentication auth) {
 		return investmentService.acceptRequest(id, auth.getName());
 	}
 
 	// Investor rejects invest requests
 	@PutMapping("/{id}/reject-request")
 	@PreAuthorize("hasRole('INVESTOR')")
-	public Investment rejectRequest(@PathVariable("id") Long id, Authentication auth) {
+	public Investment rejectRequest(@PathVariable("id") @jakarta.validation.constraints.Positive Long id, Authentication auth) {
 		return investmentService.rejectRequest(id, auth.getName());
 	}
 	
@@ -72,32 +73,32 @@ public class InvestmentController {
 
 	@PutMapping("/{id}/approve")
 	@PreAuthorize("hasAnyRole('FOUNDER','ADMIN')")
-	public ResponseEntity<Investment> approve(@PathVariable("id") Long id, Authentication authentication) {
+	public ResponseEntity<Investment> approve(@PathVariable("id") @jakarta.validation.constraints.Positive Long id, Authentication authentication) {
 		return ResponseEntity.ok(investmentService.approveInvestment(id, authentication.getName()));
 	}
 
 	@PutMapping("/{id}/reject")
 	@PreAuthorize("hasAnyRole('FOUNDER','ADMIN')")
-	public ResponseEntity<Investment> reject(@PathVariable("id") Long id, Authentication authentication) {
+	public ResponseEntity<Investment> reject(@PathVariable("id") @jakarta.validation.constraints.Positive Long id, Authentication authentication) {
 		return ResponseEntity.ok(investmentService.rejectInvestment(id, authentication.getName()));
 	}
 
 	// Founder views investments on their startup
 	@GetMapping("/startup/{startupId}")
 	@PreAuthorize("hasRole('FOUNDER')")
-	public List<Investment> getStartupInvestments(@PathVariable("startupId") Long startupId, Authentication authentication) {
+	public List<Investment> getStartupInvestments(@PathVariable("startupId") @jakarta.validation.constraints.Positive Long startupId, Authentication authentication) {
 		return investmentService.getByStartup(startupId, authentication.getName());
 	}
 
 	@PostMapping("/request")
 	@PreAuthorize("hasRole('FOUNDER')")
-	public Investment requestInvestment(Authentication auth, @RequestBody FundingRequest request) {
+	public Investment requestInvestment(Authentication auth, @Valid @RequestBody FundingRequest request) {
 		return investmentService.requestInvestment(auth.getName(), request);
 	}
 
 	@GetMapping("/startup/{startupId}/total")
 	@PreAuthorize("hasAnyRole('INVESTOR', 'FOUNDER', 'ADMIN', 'COFOUNDER')")
-	public ResponseEntity<Double> getTotalFunding(@PathVariable("startupId") Long startupId) {
+	public ResponseEntity<Double> getTotalFunding(@PathVariable("startupId") @jakarta.validation.constraints.Positive Long startupId) {
 		return ResponseEntity.ok(investmentService.getTotalApprovedFunding(startupId));
 	}
 

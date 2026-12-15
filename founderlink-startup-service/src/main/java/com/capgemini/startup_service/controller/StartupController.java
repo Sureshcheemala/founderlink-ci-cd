@@ -21,6 +21,7 @@ import com.capgemini.startup_service.entity.Startup;
 import com.capgemini.startup_service.service.StartupService;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/startups")
@@ -34,7 +35,7 @@ public class StartupController {
     @PreAuthorize("hasRole('FOUNDER')")
     public Startup createStartup(
             Authentication authentication,
-            @RequestBody StartupRequest request) {
+            @Valid @RequestBody StartupRequest request) {
 
         String email = authentication.getName();
 
@@ -68,8 +69,8 @@ public class StartupController {
     
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('FOUNDER')")
-    public Startup updateStartup(@PathVariable("id") Long id,
-                                @RequestBody StartupRequest request,
+    public Startup updateStartup(@PathVariable("id") @jakarta.validation.constraints.Positive Long id,
+                                @Valid @RequestBody StartupRequest request,
                                 Authentication authentication) {
 
         String email = authentication.getName();
@@ -89,14 +90,14 @@ public class StartupController {
     
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('FOUNDER','INVESTOR','COFOUNDER','ADMIN')")
-    public Startup getStartupById(@PathVariable("id") Long id) {
+    public Startup getStartupById(@PathVariable("id") @jakarta.validation.constraints.Positive Long id) {
         return startupService.getStartupById(id);
     }
     
     // Approve startup
     @PutMapping("/approve/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public Startup approveStartup(@PathVariable("id") Long id, Authentication authentication) {
+    public Startup approveStartup(@PathVariable("id") @jakarta.validation.constraints.Positive Long id, Authentication authentication) {
     	String email = authentication.getName();
         return startupService.approve(id, email);
     }
@@ -104,14 +105,14 @@ public class StartupController {
     // Reject startup
     @PutMapping("/reject/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public Startup rejectStartup(@PathVariable("id") Long id, Authentication authentication) {
+    public Startup rejectStartup(@PathVariable("id") @jakarta.validation.constraints.Positive Long id, Authentication authentication) {
     	String email = authentication.getName();
         return startupService.reject(id, email);
     }
     
     @PostMapping("/{id}/follow")
     @PreAuthorize("hasRole('INVESTOR')")
-    public ResponseEntity<String> followStartup(@PathVariable("id") Long id,
+    public ResponseEntity<String> followStartup(@PathVariable("id") @jakarta.validation.constraints.Positive Long id,
                                                Authentication authentication) {
 
         startupService.followStartup(id, authentication.getName());
@@ -129,7 +130,7 @@ public class StartupController {
     
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('FOUNDER')")
-    public ResponseEntity<String> deleteStartup(@PathVariable("id") Long id,
+    public ResponseEntity<String> deleteStartup(@PathVariable("id") @jakarta.validation.constraints.Positive Long id,
                                                Authentication authentication) {
 
         String email = authentication.getName();

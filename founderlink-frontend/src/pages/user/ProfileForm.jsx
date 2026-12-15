@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getProfile, createOrUpdateProfile } from "../../services/userService";
 import { useNavigate } from "react-router-dom";
-import { FiUser, FiArrowLeft, FiCheck, FiInfo, FiMapPin, FiLinkedin, FiBriefcase, FiImage } from "react-icons/fi";
+import { FiUser, FiArrowLeft, FiCheck, FiMapPin, FiLinkedin, FiBriefcase, FiImage } from "react-icons/fi";
 
 const SectionHeader = ({ icon, title }) => (
   <div className="flex items-center gap-3 mb-8">
@@ -56,13 +56,13 @@ const ProfileForm = () => {
 
   const handleSave = async () => {
     setError(""); setSuccess("");
-    if (!form.fullName) { setError("Full name is required for platform verification."); return; }
+    if (!form.fullName.trim()) { setError("Full name is required for platform verification."); return; }
     try {
       setSaving(true);
       await createOrUpdateProfile({ ...form, name: form.fullName });
       setSuccess(isNewUser ? "Profile initialized. Redirecting to dashboard..." : "Profile updated successfully.");
       if (isNewUser) setTimeout(() => navigate("/dashboard"), 1000);
-    } catch { setError("Failed to save profile. Please try again."); }
+    } catch (err) { setError(err.response?.data?.message || "Failed to save profile. Please try again."); }
     finally { setSaving(false); }
   };
 

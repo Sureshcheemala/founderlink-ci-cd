@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FiArrowRight, FiUsers, FiSearch, FiShield, FiBriefcase, FiTarget, FiZap, FiBarChart2, FiGlobe, FiClock, FiFileText, FiTrendingUp } from "react-icons/fi";
+import { FiArrowRight, FiUsers, FiSearch, FiShield, FiBriefcase, FiTarget, FiZap, FiBarChart2, FiGlobe, FiClock, FiTrendingUp } from "react-icons/fi";
 
 const Landing = () => {
 

@@ -24,15 +24,16 @@ public class UserRegistrationConsumer {
         if ("USER_REGISTERED".equals(event.getType())) {
             log.info("Received USER_REGISTERED event for email: {}. Seeding user profile.", event.getEmail());
             
+            String role = event.getRole() == null ? null : event.getRole().replaceFirst("^ROLE_", "");
             repository.findByEmail(event.getEmail()).ifPresentOrElse(
                 profile -> {
-                    profile.setRole(event.getRole());
+                    profile.setRole(role);
                     repository.save(profile);
                 },
                 () -> {
                     UserProfile profile = UserProfile.builder()
                             .email(event.getEmail())
-                            .role(event.getRole())
+                            .role(role)
                             .build();
                     repository.save(profile);
                 }

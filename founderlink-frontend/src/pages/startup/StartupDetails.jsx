@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getStartupById } from "../../services/startupService";
@@ -24,7 +24,8 @@ const StartupDetails = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
+    setError("");
     try {
       setLoading(true);
       const res = await getStartupById(id);
@@ -32,7 +33,7 @@ const StartupDetails = () => {
       const teamRes = await getTeam(id);
       setTeam(teamRes.data);
       const totalRes = await getStartupFundingTotal(id);
-      setTotalFunding(totalRes.data);
+      setTotalFunding(Number(totalRes.data) || 0);
       if (user?.role === "FOUNDER" && res.data.founderEmail === user?.email) {
         const invRes = await getStartupInvestments(id);
         setInvestments(invRes.data);
@@ -41,9 +42,12 @@ const StartupDetails = () => {
       }
     } catch { setError("Failed to load startup profile."); }
     finally { setLoading(false); }
-  };
+  }, [id, user]);
 
-  useEffect(() => { fetchData(); }, [id, user]);
+  useEffect(() => {
+    const timer = setTimeout(fetchData, 0);
+    return () => clearTimeout(timer);
+  }, [fetchData]);
 
   const handleJoinRequest = async () => {
     try {
@@ -85,7 +89,7 @@ const StartupDetails = () => {
   if (error) return <div className="p-12 text-center text-red-600 font-bold">{error}</div>;
   if (!startup) return null;
 
-  const fundingPercent = Math.min(Math.round((totalFunding / startup.fundingGoal) * 100), 100);
+  const fundingPercent = startup.fundingGoal > 0 ? Math.min(Math.round((totalFunding / startup.fundingGoal) * 100), 100) : 0;
   const isOwner = user?.email === startup.founderEmail;
 
   const tabs = ["overview", "team", isOwner && "recruitment", isOwner && "management", isOwner && "investments"].filter(Boolean);
@@ -104,7 +108,7 @@ const StartupDetails = () => {
 
         <div className="flex flex-col md:flex-row gap-8 items-start md:items-center">
           <div className="w-20 h-20 rounded-2xl bg-slate-100 dark:bg-emerald-500/10 flex items-center justify-center text-3xl font-bold text-slate-700 dark:text-emerald-500 border border-slate-200 dark:border-emerald-500/20 shadow-inner flex-shrink-0 transition-colors duration-300">
-            {startup.logoUrl ? <img src={startup.logoUrl} alt="Logo" className="w-full h-full object-contain rounded-2xl" /> : startup.name[0]}
+            {startup.logoUrl ? <img src={startup.logoUrl} alt="Logo" className="w-full h-full object-contain rounded-2xl" /> : startup.name?.[0] || "?"}
           </div>
           <div className="flex-1">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mb-1 transition-colors duration-300">{startup.name}</h1>
@@ -213,19 +217,14 @@ const StartupDetails = () => {
                     <div key={m.id} className="flex items-center justify-between p-5 rounded-xl bg-slate-50 dark:bg-transparent border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-emerald-500/30 transition-colors duration-300">
                       <div className="flex items-center gap-5">
                         <div className="w-12 h-12 rounded-full bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-emerald-500 font-bold transition-colors duration-300">
-                          {m.userEmail[0].toUpperCase()}
+                          {(m.userEmail?.[0] || "?").toUpperCase()}
                         </div>
                         <div>
                           <p className="font-bold text-slate-900 dark:text-white transition-colors duration-300">{m.userEmail}</p>
                           <p className="text-[10px] text-slate-500 dark:text-emerald-500 font-black uppercase tracking-widest mt-0.5 transition-colors duration-300">{m.role}</p>
                         </div>
                       </div>
-                      <button
-                        onClick={() => navigate(`/users/${m.userId || m.id}`)}
-                        className="text-[10px] font-black text-slate-400 hover:text-emerald-500 uppercase tracking-widest transition-colors"
-                      >
-                        Profile
-                      </button>
+
                     </div>
                   ))
                 )}
@@ -262,7 +261,7 @@ const StartupDetails = () => {
                       <div key={u.id} className="flex items-center justify-between p-5 rounded-xl bg-slate-50 dark:bg-transparent border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-emerald-500/30 transition-all duration-300">
                         <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate(`/users/${u.id}`)}>
                           <div className="w-11 h-11 rounded-full bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-emerald-500 font-bold transition-colors duration-300">
-                            {u.name?.[0] || u.email[0]}
+                            {u.name?.[0] || u.email?.[0] || "?"}
                           </div>
                           <div>
                             <p className="font-bold text-slate-900 dark:text-white hover:text-emerald-500 transition-colors">{u.name || u.email}</p>
@@ -297,7 +296,7 @@ const StartupDetails = () => {
                     <div key={req.id} className="flex items-center justify-between p-6 rounded-xl bg-slate-50 dark:bg-[#0B0F0E]/50 border border-slate-100 dark:border-white/5 transition-colors duration-300">
                       <div className="flex items-center gap-5">
                         <div className="w-11 h-11 rounded-full bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold text-slate-700 dark:text-white shadow-sm transition-colors duration-300">
-                          {req.userEmail[0].toUpperCase()}
+                          {(req.userEmail?.[0] || "?").toUpperCase()}
                         </div>
                         <div>
                           <p className="font-bold text-slate-900 dark:text-white text-sm transition-colors duration-300">{req.userEmail}</p>
@@ -337,7 +336,7 @@ const StartupDetails = () => {
                         </div>
                         <div>
                           <p className="font-bold text-slate-900 dark:text-white text-sm transition-colors duration-300">{inv.investorEmail}</p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest mt-0.5 transition-colors duration-300">₹{inv.amount.toLocaleString()}</p>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest mt-0.5 transition-colors duration-300">₹{(inv.amount ?? 0).toLocaleString()}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -368,7 +367,7 @@ const StartupDetails = () => {
               <FiTarget className="text-white/10 dark:text-emerald-500/10 text-6xl transition-colors duration-300" />
             </div>
             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Capitalization Target</h3>
-            <p className="text-4xl font-black mb-3 tracking-tighter">₹{startup.fundingGoal.toLocaleString()}</p>
+            <p className="text-4xl font-black mb-3 tracking-tighter">₹{(startup.fundingGoal ?? 0).toLocaleString()}</p>
             <p className="text-sm font-bold text-emerald-400 mb-4 tracking-tight">Committed: ₹{totalFunding.toLocaleString()}</p>
             <div className="w-full bg-slate-800 dark:bg-[#0B0F0E] rounded-full h-2.5 mb-3 shadow-inner">
               <div className="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(16,185,129,0.4)]" style={{ width: `${fundingPercent}%` }} />

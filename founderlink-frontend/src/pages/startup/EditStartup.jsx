@@ -50,15 +50,19 @@ const EditStartup = () => {
 
   const handleUpdate = async () => {
     setError("");
-    if (!form.name || !form.description || !form.industry) {
+    if ([form.name, form.description, form.industry].some(value => !value.trim())) {
       setError("Name, summary, and industry are required.");
+      return;
+    }
+    if (form.fundingGoal !== "" && (!Number.isFinite(Number(form.fundingGoal)) || Number(form.fundingGoal) < 0 || Number(form.fundingGoal) >= 1e12)) {
+      setError("Funding goal must be between 0 and 999999999999.99.");
       return;
     }
     try {
       setSaving(true);
       await updateStartup(id, { ...form, fundingGoal: Number(form.fundingGoal) || 0 });
       navigate(`/startup/${id}`);
-    } catch { setError("Failed to save changes."); }
+    } catch (err) { setError(err.response?.data?.message || "Failed to save changes."); }
     finally { setSaving(false); }
   };
 
@@ -138,7 +142,7 @@ const EditStartup = () => {
             <SectionHeader icon={<FiZap />} title="Capital Target" />
             <div className="max-w-sm">
               <Label>Funding Goal (₹)</Label>
-              <input name="fundingGoal" type="number" value={form.fundingGoal} onChange={handleChange} className="input font-bold text-lg" />
+              <input name="fundingGoal" type="number" min="0" max="999999999999.99" step="0.01" value={form.fundingGoal} onChange={handleChange} className="input font-bold text-lg" />
             </div>
           </section>
 

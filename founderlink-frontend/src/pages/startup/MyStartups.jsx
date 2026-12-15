@@ -15,7 +15,7 @@ const MyStartups = () => {
         setLoading(true);
         const res = await getMyStartups();
         setStartups(res.data);
-      } catch (err) {
+      } catch {
         setError("Failed to synchronize venture records.");
       } finally {
         setLoading(false);
@@ -29,7 +29,7 @@ const MyStartups = () => {
     try {
       await deleteStartup(id);
       setStartups((prev) => prev.filter((s) => s.id !== id));
-    } catch (err) {
+    } catch {
       alert("Delete operation failed.");
     }
   };
@@ -68,7 +68,7 @@ const MyStartups = () => {
             <div className="flex justify-between items-start mb-6">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-emerald-500/10 flex items-center justify-center text-xl font-bold text-blue-600 dark:text-emerald-500 border border-slate-200 dark:border-emerald-500/20 transition-colors duration-300">
-                  {s.name[0]}
+                  {s.name?.[0] || "?"}
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white transition-colors duration-300">{s.name}</h3>
@@ -87,7 +87,7 @@ const MyStartups = () => {
             <div className="pt-6 border-t border-slate-100 dark:border-white/5 flex justify-between items-center transition-colors duration-300">
               <div>
                 <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider mb-0.5 transition-colors duration-300">Target Capital</p>
-                <p className="text-lg font-bold text-slate-900 dark:text-white transition-colors duration-300">₹{s.fundingGoal.toLocaleString()}</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-white transition-colors duration-300">₹{(s.fundingGoal ?? 0).toLocaleString()}</p>
               </div>
               <div className="flex gap-3">
                 <button onClick={() => navigate(`/startup/${s.id}`)} className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-emerald-500 transition-colors" title="View Profile">

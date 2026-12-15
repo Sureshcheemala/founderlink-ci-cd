@@ -23,7 +23,10 @@ const TeamRequests = () => {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchRequests(); }, []);
+  useEffect(() => {
+    const timer = setTimeout(() => fetchRequests(), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleAction = async (id, action) => {
     try {

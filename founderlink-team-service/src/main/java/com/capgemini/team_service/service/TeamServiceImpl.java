@@ -133,13 +133,8 @@ public class TeamServiceImpl implements TeamService {
         }
 
         //startup data
-        StartupResponse startup; 
-        try{
-        	startup = startupClient.getStartupById(dto.getStartupId());
-        }catch(Exception e) {
-        	throw new ResourceNotFoundException("Startup not found");
-        }
-        
+        StartupResponse startup = startupClient.getStartupById(dto.getStartupId());
+
         if (startup == null) {
             throw new ResourceNotFoundException("Startup not found");
         }
@@ -167,7 +162,8 @@ public class TeamServiceImpl implements TeamService {
     }
 
     // Founder views join requests
-    public List<Team> getPendingRequests(Long startupId) {
+    public List<Team> getPendingRequests(Long startupId, String founderEmail) {
+        validateFounderAccess(startupId, founderEmail);
         return repository.findByStartupIdAndStatus(startupId, "REQUESTED");
     }
 
@@ -207,6 +203,7 @@ public class TeamServiceImpl implements TeamService {
         Team team = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
         
+        validateFounderAccess(team.getStartupId(), founderEmail);
         if (!team.getStatus().equals("REQUESTED")) {
             throw new BadRequestException("Invalid state");
         }
@@ -220,6 +217,12 @@ public class TeamServiceImpl implements TeamService {
 
         return savedTeam;
 
+    }
+
+    private void validateFounderAccess(Long startupId, String founderEmail) {
+        StartupResponse startup = startupClient.getStartupById(startupId);
+        if (startup == null) throw new ResourceNotFoundException("Startup not found");
+        if (!startup.getFounderEmail().equals(founderEmail)) throw new UnauthorizedException("Not allowed");
     }
 
     // Get team members

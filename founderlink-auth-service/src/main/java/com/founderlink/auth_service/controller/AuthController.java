@@ -1,6 +1,7 @@
 package com.founderlink.auth_service.controller;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,23 +21,23 @@ public class AuthController {
 	private final AuthService authService;
 
 	@PostMapping("/register")
-	public AuthResponse register(@RequestBody RegisterRequest request) {
+	public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
 		return authService.registerUser(request);
 	}
 
 	@PostMapping("/login")
-	public AuthResponse login(@RequestBody LoginRequest loginRequest) {
+	public AuthResponse login(@Valid @RequestBody LoginRequest loginRequest) {
 		return authService.login(loginRequest);
 	}
 
 	@PostMapping("/refresh")
-	public AuthResponse refresh(@RequestBody RefreshRequest request) {
+	public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
 		return authService.refreshToken(request.getRefreshToken());
 	}
 
 	@PutMapping("/admin/users/{id}/block")
 	@PreAuthorize("hasRole('ADMIN')")
-	public ResponseEntity<String> blockUser(@PathVariable("id") Long id) {
+	public ResponseEntity<String> blockUser(@PathVariable("id") @jakarta.validation.constraints.Positive Long id) {
 		authService.blockUser(id);
 		return ResponseEntity.ok("User blocked successfully");
 	}

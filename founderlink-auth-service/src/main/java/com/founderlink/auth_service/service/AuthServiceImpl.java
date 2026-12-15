@@ -36,7 +36,10 @@ public class AuthServiceImpl implements AuthService {
 	@Override
 	public AuthResponse registerUser(RegisterRequest registerRequest) {
 
-		// checking if email already exists
+        if (registerRequest.getPassword() != null && registerRequest.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new BadRequestException("Password must be at most 72 UTF-8 bytes");
+        }
+        // checking if email already exists
 		userRepository.findByEmail(registerRequest.getEmail()).ifPresent(user -> {
 			throw new BadRequestException("Email already exists");
 		});
@@ -86,7 +89,7 @@ public class AuthServiceImpl implements AuthService {
 				user.getEmail(),
 				"Welcome to FounderLink, " + user.getName() + "!",
 				user.getId(),
-				registerRequest.getRole()
+				role.getName().replaceFirst("^ROLE_", "")
 		);
 
 		rabbitTemplate.convertAndSend(
@@ -107,7 +110,7 @@ public class AuthServiceImpl implements AuthService {
 		
 		//checking if the user exists or not
 		User user = userRepository.findByEmail(loginRequest.getEmail())
-				.orElseThrow(() -> new ResourceNotFoundException("User not Found with the email"));
+				.orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
 		
 		//checking password match
 		if(!encoder.matches(loginRequest.getPassword(), user.getPassword())) {
@@ -146,7 +149,7 @@ public class AuthServiceImpl implements AuthService {
 
         // 1. Validate refresh token
         if (!jwtService.validateToken(refreshToken)) {
-            throw new BadRequestException("Invalid refresh token");
+            throw new UnauthorizedException("Invalid refresh token");
         }
 
         // 2. Extract email
@@ -156,6 +159,9 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid email or password"));
         
+        if (!user.isActive()) {
+            throw new UnauthorizedException("User account is blocked");
+        }
      // 4. CHECK if token matches stored one
         if (!refreshToken.equals(user.getRefreshToken())) {
             throw new UnauthorizedException("Refresh token mismatch (possible attack)");

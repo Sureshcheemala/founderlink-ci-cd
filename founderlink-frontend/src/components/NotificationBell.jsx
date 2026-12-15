@@ -12,7 +12,7 @@ const NotificationBell = () => {
       try {
         const res = await getNotifications();
         setNotifications(res.data);
-      } catch (err) {
+      } catch {
         console.error("Failed to load notifications");
       }
     };

@@ -3,11 +3,10 @@ import {
   setSearch,
   setIndustry,
   setStage,
-  setFundingRange,
   setSort,
   resetFilters
 } from "../../features/startup/startupFilterSlice";
-import { FiFilter, FiRefreshCw } from "react-icons/fi";
+import { FiRefreshCw } from "react-icons/fi";
 
 const FilterBar = () => {
   const dispatch = useDispatch();
@@ -52,9 +51,11 @@ const FilterBar = () => {
             className="input appearance-none py-3 font-medium"
           >
             <option value="">All Maturity Levels</option>
-            <option value="idea">Idea Phase</option>
-            <option value="seed">Seed Phase</option>
-            <option value="growth">Growth Phase</option>
+            <option value="IDEA">Idea Phase</option>
+            <option value="SEED">Seed Phase</option>
+            <option value="MVP">MVP Phase</option>
+            <option value="SERIES_A">Series A</option>
+            <option value="GROWTH">Growth Phase</option>
           </select>
         </div>
 

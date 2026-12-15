@@ -21,10 +21,13 @@ const Register = () => {
 
   const handleRegister = async () => {
     setError(""); setSuccess("");
-    if (!form.name || !form.email || !form.password) { setError("All fields are required."); return; }
+    if (!form.name.trim() || !form.email.trim() || !form.password) { setError("All fields are required."); return; }
+    if (new TextEncoder().encode(form.password).length > 72 || form.password.length < 8) {
+      setError("Password must have at least 8 characters and at most 72 UTF-8 bytes."); return;
+    }
     try {
       setLoading(true);
-      await register({ ...form, role: `ROLE_${form.role}` });
+      await register({ ...form, name: form.name.trim(), email: form.email.trim(), role: `ROLE_${form.role}` });
       setSuccess("Account created successfully. Redirecting to login...");
       setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
@@ -127,7 +130,7 @@ const Register = () => {
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Password</label>
               <div className="relative">
                 <FiLock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input name="password" type="password" value={form.password} onChange={handleChange} className="input pl-11" placeholder="••••••••" />
+                <input name="password" type="password" minLength="8" maxLength="72" value={form.password} onChange={handleChange} className="input pl-11" placeholder="••••••••" />
               </div>
             </div>
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { FiUsers, FiMail, FiSearch, FiArrowRight, FiActivity, FiStar, FiCheckCircle } from "react-icons/fi";
+import { FiUsers, FiMail, FiSearch, FiArrowRight, FiActivity, FiCheckCircle } from "react-icons/fi";
 import { getMyRequests } from "../../services/teamService";
 import { getProfile } from "../../services/userService";
 

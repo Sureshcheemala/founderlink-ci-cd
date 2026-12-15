@@ -105,6 +105,20 @@ public class StartupServiceImpl implements StartupService {
             int page,
             int size) {
 
+        if (page < 0 || size < 1 || size > 100) {
+            throw new com.capgemini.startup_service.exception.BadRequestException("Page must be non-negative and size between 1 and 100");
+        }
+        if (!java.util.Set.of("createdAt", "fundingGoal", "name").contains(sortBy)
+                || !java.util.Set.of("asc", "desc").contains(sortDir.toLowerCase(java.util.Locale.ROOT))) {
+            throw new com.capgemini.startup_service.exception.BadRequestException("Invalid sort field or direction");
+        }
+        if ((search != null && search.length() > 100) || (industry != null && industry.length() > 100)
+                || (stage != null && stage.length() > 50)
+                || (minFunding != null && (!Double.isFinite(minFunding) || minFunding < 0))
+                || (maxFunding != null && (!Double.isFinite(maxFunding) || maxFunding < 0))
+                || (minFunding != null && maxFunding != null && minFunding > maxFunding)) {
+            throw new com.capgemini.startup_service.exception.BadRequestException("Invalid search or funding range");
+        }
         Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
 

@@ -17,7 +17,10 @@ const InvestmentRequests = () => {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    const timer = setTimeout(() => fetchData(), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleAction = async (id, action) => {
     try {

@@ -16,7 +16,10 @@ const Notifications = () => {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchNotifications(); }, []);
+  useEffect(() => {
+    const timer = setTimeout(() => fetchNotifications(), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleRead = async (id) => {
     try {
@@ -27,8 +30,10 @@ const Notifications = () => {
 
   const handleMarkAllRead = async () => {
     const unread = notifications.filter(n => !n.read);
-    await Promise.allSettled(unread.map(n => markAsRead(n.id)));
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    const results = await Promise.allSettled(unread.map(n => markAsRead(n.id)));
+    const succeeded = new Set(unread.filter((_, i) => results[i].status === "fulfilled").map(n => n.id));
+    setNotifications(prev => prev.map(n => succeeded.has(n.id) ? { ...n, read: true } : n));
+    if (results.some(result => result.status === "rejected")) setError("Some notifications could not be updated.");
   };
 
   if (loading) return (

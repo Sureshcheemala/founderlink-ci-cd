@@ -112,6 +112,22 @@ public class InvestmentServiceImplTest {
     }
 
     @Test
+    void rejectInvestment_RejectsOtherFounders() {
+        when(repository.findById(1L)).thenReturn(Optional.of(investment));
+        assertThrows(UnauthorizedException.class, () -> investmentService.rejectInvestment(1L, "other@test.com"));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void requestInvestment_RejectsOtherFounders() {
+        FundingRequest req = new FundingRequest();
+        req.setStartupId(1L);
+        when(startupClient.getStartupById(1L)).thenReturn(startup);
+        assertThrows(UnauthorizedException.class, () -> investmentService.requestInvestment("other@test.com", req));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
     void rejectInvestment_ShouldReject() {
         when(repository.findById(1L)).thenReturn(Optional.of(investment));
         when(repository.save(any(Investment.class))).thenReturn(investment);
@@ -134,6 +150,7 @@ public class InvestmentServiceImplTest {
             return inv;
         });
 
+        when(startupClient.getStartupById(1L)).thenReturn(startup);
         Investment result = investmentService.requestInvestment(founderEmail, req);
 
         assertEquals(InvestmentStatus.REQUESTED, result.getStatus());

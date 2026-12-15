@@ -1,11 +1,13 @@
 import API from "./api";
+import { requireList } from "./responseValidation";
 
 export const createStartup = (data) =>
   API.post("/startups", data);
 
 export const getStartups = async (filters) => {
   const cleanedFilters = Object.fromEntries(
-    Object.entries(filters).filter(([_, value]) => {
+    Object.entries(filters).filter((entry) => {
+      const [, value] = entry;
       if (value === null) return false;
       if (typeof value === "string" && value.trim() === "") return false;
       return true;
@@ -20,7 +22,7 @@ export const getStartups = async (filters) => {
 };
 
 export const getMyStartups = () =>
-  API.get("/startups/my");
+  API.get("/startups/my").then(requireList);
 
 export const getStartupById = (id) =>
   API.get(`/startups/${id}`);

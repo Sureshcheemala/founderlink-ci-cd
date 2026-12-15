@@ -27,13 +27,13 @@ const Invest = () => {
 
   const handleInvest = async () => {
     setError(""); setSuccess("");
-    if (!amount || Number(amount) <= 0) { setError("Please specify a valid investment amount."); return; }
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0 || Number(amount) >= 1e12) { setError("Please specify a valid investment amount."); return; }
     try {
       setLoading(true);
       await invest({ startupId: Number(startupId), amount: Number(amount) });
       setSuccess("Capital commitment registered! Redirecting...");
-      setTimeout(() => navigate("/my-investments"), 1200);
-    } catch { setError("Transaction failed. Please try again."); }
+      setTimeout(() => navigate("/investments"), 1200);
+    } catch (err) { setError(err.response?.data?.message || "Transaction failed. Please try again."); }
     finally { setLoading(false); }
   };
 
@@ -72,7 +72,7 @@ const Invest = () => {
               <label className="block text-sm font-bold text-slate-600 dark:text-slate-400 mb-3 transition-colors duration-300">Investment Amount (₹)</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xl">₹</span>
-                <input type="number" value={amount} onChange={e => setAmount(e.target.value)}
+                <input type="number" min="0.01" max="999999999999.99" step="0.01" value={amount} onChange={e => setAmount(e.target.value)}
                   className="input pl-10 text-2xl font-bold tracking-tight" placeholder="0" />
               </div>
             </div>

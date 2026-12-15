@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getStartupInvestments, approveInvestment, rejectInvestment } from "../../services/investmentService";
-import { FiArrowLeft, FiCheck, FiX, FiMail, FiDollarSign } from "react-icons/fi";
+import { FiArrowLeft, FiCheck, FiX, FiMail,  } from "react-icons/fi";
 
 const StartupInvestments = () => {
   const { startupId } = useParams();

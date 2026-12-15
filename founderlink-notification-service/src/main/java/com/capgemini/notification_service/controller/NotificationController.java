@@ -31,7 +31,7 @@ public class NotificationController {
     // Mark notification as read
     @PutMapping("/read/{id}")
     @PreAuthorize("hasAnyRole('FOUNDER','INVESTOR','COFOUNDER')")
-    public String markAsRead(@PathVariable("id") Long id, Authentication authentication) {
+    public String markAsRead(@PathVariable("id") @jakarta.validation.constraints.Positive Long id, Authentication authentication) {
         service.markAsRead(id, authentication.getName());
         return "Notification marked as read";
     }

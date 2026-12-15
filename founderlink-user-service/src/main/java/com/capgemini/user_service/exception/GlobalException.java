@@ -16,6 +16,7 @@ import org.springframework.security.access.AccessDeniedException;
 
 @ControllerAdvice
 public class GlobalException {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalException.class);
 
     // 🔹 NOT FOUND
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -85,13 +86,25 @@ public class GlobalException {
         return buildResponse("Access denied: You do not have permission to access this resource", HttpStatus.FORBIDDEN, request);
     }
 
+    @ExceptionHandler({
+            org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.web.method.annotation.HandlerMethodValidationException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class
+    })
+    public ResponseEntity<ErrorResponses> handleMalformedRequest(
+            Exception ex, HttpServletRequest request) {
+        return buildResponse("Malformed request or invalid parameter", HttpStatus.BAD_REQUEST, request);
+    }
+
     // 🔹 GENERIC
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponses> handleGeneric(
             Exception ex,
             HttpServletRequest request) {
 
-        return buildResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+        log.error("Unhandled request failure at {}", request.getRequestURI(), ex);
+        return buildResponse("An unexpected server error occurred", HttpStatus.INTERNAL_SERVER_ERROR, request);
     }
 
     // 🔥 COMMON BUILDER (CLEAN)

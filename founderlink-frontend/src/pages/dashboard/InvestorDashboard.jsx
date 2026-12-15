@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { FiTrendingUp, FiBriefcase, FiDollarSign, FiActivity, FiArrowRight, FiTarget, FiSearch } from "react-icons/fi";
+import { FiBriefcase, FiDollarSign, FiActivity, FiArrowRight, FiTarget, FiSearch } from "react-icons/fi";
 import { getMyInvestments, getInvestmentRequests } from "../../services/investmentService";
 
 const InvestorDashboard = () => {
@@ -21,7 +21,7 @@ const InvestorDashboard = () => {
         const requests = reqRes.data;
         let totalInvested = 0;
         investments.forEach(i => { if (i.status === 'APPROVED') totalInvested += i.amount; });
-        setStats({ totalInvested, portfolioSize: investments.length, pendingProposals: requests.filter(r => r.status === 'PENDING').length });
+        setStats({ totalInvested, portfolioSize: investments.length, pendingProposals: requests.filter(r => r.status === 'REQUESTED' && r.initiatedBy === 'FOUNDER').length });
         setRecentPortfolio(investments.slice(0, 5));
       } catch { console.error("Investor dashboard sync failure."); }
       finally { setLoading(false); }

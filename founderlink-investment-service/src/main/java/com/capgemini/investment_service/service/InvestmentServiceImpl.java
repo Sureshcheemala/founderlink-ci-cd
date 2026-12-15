@@ -89,6 +89,10 @@ public class InvestmentServiceImpl implements InvestmentService {
         Investment investment = repository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Investment not found"));
 
+        if (!investment.getFounderEmail().equals(founderEmail)) {
+            throw new UnauthorizedException("Not allowed");
+        }
+
         if (investment.getStatus() != InvestmentStatus.PENDING) {
             throw new BadRequestException("Only PENDING investments can be rejected");
         }
@@ -123,6 +127,7 @@ public class InvestmentServiceImpl implements InvestmentService {
     }
     
     public Investment requestInvestment(String founderEmail, FundingRequest fundingRequest) {
+        validateFounderAccess(fundingRequest.getStartupId(), founderEmail);
 
         Investment investment = Investment.builder()
         		.startupId(fundingRequest.getStartupId())

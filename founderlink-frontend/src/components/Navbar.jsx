@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../features/auth/authSlice";
 import NotificationBell from "./NotificationBell";
 import { FiSun, FiMoon } from "react-icons/fi";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme } from "../context/themeState";
 
 const ThemeToggle = () => {
   const { isDark, toggleTheme } = useTheme();
@@ -99,9 +99,11 @@ const Navbar = () => {
             ) : (
               <div className="flex items-center space-x-6">
                 <ThemeToggle />
-                <div className="dark:text-slate-400">
-                  <NotificationBell />
-                </div>
+                {["FOUNDER", "INVESTOR", "COFOUNDER"].includes(user?.role) && (
+                  <div className="dark:text-slate-400">
+                    <NotificationBell />
+                  </div>
+                )}
                 
                 <div className="flex items-center space-x-4">
                   <Link to="/profile" className="flex items-center space-x-2 group">

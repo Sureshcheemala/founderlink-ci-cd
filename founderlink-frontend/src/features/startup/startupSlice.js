@@ -4,7 +4,7 @@ import { getStartups } from "../../services/startupService";
 // 🔥 Async thunk
 export const fetchStartups = createAsyncThunk(
   "startups/fetchStartups",
-  async ({ filters, page = 0 }, { rejectWithValue }) => {
+  async ({ filters = {}, page = 0 } = {}, { rejectWithValue }) => {
     try {
       const res = await getStartups({
         ...filters,
@@ -12,6 +12,7 @@ export const fetchStartups = createAsyncThunk(
         size: 6
       });
 
+      if (!res.data || !Array.isArray(res.data.content)) throw new Error("Invalid startup page response");
       return res.data;
     } catch (err) {
       return rejectWithValue(

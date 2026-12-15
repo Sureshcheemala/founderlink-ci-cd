@@ -17,6 +17,7 @@ import feign.FeignException;
 
 @ControllerAdvice
 public class GlobalException {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalException.class);
 
     // 🔹 NOT FOUND
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -66,7 +67,7 @@ public class GlobalException {
             UnauthorizedException ex,
             HttpServletRequest request) {
 
-        return buildResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED, request); // ✅ FIXED
+        return buildResponse(ex.getMessage(), HttpStatus.FORBIDDEN, request); // ✅ FIXED
     }
 
     // 🔹 CONFLICT
@@ -93,7 +94,18 @@ public class GlobalException {
             HttpServletRequest request) {
         HttpStatus status = HttpStatus.resolve(ex.status());
         if (status == null) status = HttpStatus.INTERNAL_SERVER_ERROR;
-        return buildResponse("External service error: " + ex.getMessage(), status, request);
+        return buildResponse("Dependent service request failed", status, request);
+    }
+
+    @ExceptionHandler({
+            org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.web.method.annotation.HandlerMethodValidationException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class
+    })
+    public ResponseEntity<ErrorResponses> handleMalformedRequest(
+            Exception ex, HttpServletRequest request) {
+        return buildResponse("Malformed request or invalid parameter", HttpStatus.BAD_REQUEST, request);
     }
 
     // 🔹 GENERIC
@@ -102,7 +114,8 @@ public class GlobalException {
             Exception ex,
             HttpServletRequest request) {
 
-        return buildResponse(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+        log.error("Unhandled request failure at {}", request.getRequestURI(), ex);
+        return buildResponse("An unexpected server error occurred", HttpStatus.INTERNAL_SERVER_ERROR, request);
     }
 
     // 🔥 COMMON BUILDER (CLEAN)

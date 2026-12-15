@@ -165,6 +165,7 @@ public class TeamServiceImplTest {
 
     @Test
     void rejectRequest_ShouldUpdateStatus() {
+        when(startupClient.getStartupById(1L)).thenReturn(startup);
         team.setStatus("REQUESTED");
         when(repository.findById(1L)).thenReturn(Optional.of(team));
         when(repository.save(any(Team.class))).thenReturn(team);
@@ -172,6 +173,22 @@ public class TeamServiceImplTest {
         Team result = teamService.rejectRequest(1L, founderEmail);
 
         assertEquals("REJECTED", result.getStatus());
+    }
+
+    @Test
+    void rejectRequest_RejectsOtherFounders() {
+        team.setStatus("REQUESTED");
+        when(repository.findById(1L)).thenReturn(Optional.of(team));
+        when(startupClient.getStartupById(1L)).thenReturn(startup);
+        assertThrows(UnauthorizedException.class, () -> teamService.rejectRequest(1L, "other@test.com"));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void getPendingRequests_RejectsOtherFounders() {
+        when(startupClient.getStartupById(1L)).thenReturn(startup);
+        assertThrows(UnauthorizedException.class, () -> teamService.getPendingRequests(1L, "other@test.com"));
+        verify(repository, never()).findByStartupIdAndStatus(any(), any());
     }
 
     @Test

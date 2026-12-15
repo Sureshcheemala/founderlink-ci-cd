@@ -45,7 +45,7 @@ const FounderDashboard = () => {
 
         requestResults.forEach(res => {
           if (res.status === 'fulfilled') {
-            totalRequests += res.value.data.filter(r => r.status === 'PENDING').length;
+            totalRequests += res.value.data.filter(r => r.status === 'REQUESTED').length;
           }
         });
 
@@ -56,7 +56,7 @@ const FounderDashboard = () => {
           activeDeals: investmentResults.filter(res => res.status === 'fulfilled' && res.value.data.length > 0).length
         });
 
-      } catch (err) {
+      } catch {
         console.error("Dashboard synchronization failure.");
       } finally {
         setLoading(false);
@@ -133,7 +133,7 @@ const FounderDashboard = () => {
                     <div key={s.id} className="flex items-center justify-between p-6 rounded-xl bg-slate-50 dark:bg-transparent border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-emerald-500/30 transition-all duration-300 group">
                        <div className="flex items-center gap-6">
                           <div className="w-14 h-14 rounded-xl bg-white dark:bg-[#0B0F0E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-xl font-bold text-slate-600 dark:text-emerald-500 shadow-sm group-hover:bg-slate-800 dark:group-hover:bg-emerald-500 group-hover:text-white dark:group-hover:text-[#0B0F0E] transition-all duration-300">
-                             {s.name[0]}
+                             {s.name?.[0] || "?"}
                           </div>
                           <div>
                              <h3 className="text-lg font-bold text-slate-900 dark:text-white transition-colors duration-300">{s.name}</h3>
@@ -164,7 +164,7 @@ const FounderDashboard = () => {
                     <FiArrowRight className="text-slate-300" />
                  </Link>
                  {[
-                   { to: '/investment-requests', label: 'Funding Proposals', desc: 'Review pending investor commitments.' },
+                   { to: '/my-startups', label: 'Manage Ventures', desc: 'Review investments and funding proposals for your ventures.' },
                    { to: '/browse-startups', label: 'Explore Marketplace', desc: 'See what other founders are building.' },
                  ].map(item => (
                    <Link key={item.to} to={item.to} className="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 transition-colors border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-emerald-500/30 group duration-300">

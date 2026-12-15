@@ -81,6 +81,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<UserProfile> searchProfiles(String query) {
+        if (query == null || query.isBlank() || query.length() > 100) {
+            throw new com.capgemini.user_service.exception.BadRequestException("Search must contain 1 to 100 characters");
+        }
         return repository.findByNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrSkillsContainingIgnoreCaseOrLocationContainingIgnoreCase(
             query, query, query, query
         );

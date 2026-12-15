@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { requestFunding } from "../../services/investmentService";
-import { FiArrowLeft, FiSend, FiDollarSign } from "react-icons/fi";
+import { FiArrowLeft, FiSend,  } from "react-icons/fi";
 
 const RequestFunding = () => {
   const { startupId, email } = useParams();
@@ -10,7 +10,7 @@ const RequestFunding = () => {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (!amount || Number(amount) <= 0) {
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0 || Number(amount) >= 1e12) {
       alert("Please enter a valid amount.");
       return;
     }
@@ -23,8 +23,8 @@ const RequestFunding = () => {
       });
       alert("Funding proposal transmitted successfully.");
       navigate("/dashboard");
-    } catch {
-      alert("Failed to transmit proposal.");
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to transmit proposal.");
     } finally {
       setLoading(false);
     }
@@ -52,7 +52,7 @@ const RequestFunding = () => {
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xl">₹</span>
               <input
-                type="number"
+                type="number" min="0.01" max="999999999999.99" step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="input pl-10 text-2xl font-bold tracking-tight"

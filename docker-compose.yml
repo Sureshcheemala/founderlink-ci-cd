@@ -11,7 +11,7 @@ services:
 
   config-server:
     # build: ./founderlink-config-server
-    image: sureshcheemala/founderlink-config-server:latest
+    image: sureshcheemala/founderlink-config-server:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     environment:
@@ -24,7 +24,7 @@ services:
 
   discovery-server:
     # build: ./founderlink-service-registry
-    image: sureshcheemala/founderlink-service-registry:latest
+    image: sureshcheemala/founderlink-service-registry:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     ports:
@@ -38,7 +38,7 @@ services:
 
   api-gateway:
     # build: ./founderlink-api-gateway
-    image: sureshcheemala/founderlink-api-gateway:latest
+    image: sureshcheemala/founderlink-api-gateway:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     ports:
@@ -59,7 +59,7 @@ services:
 
   auth-service:
     # build: ./founderlink-auth-service
-    image: sureshcheemala/founderlink-auth-service:latest
+    image: sureshcheemala/founderlink-auth-service:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     depends_on:
@@ -73,7 +73,7 @@ services:
           condition: service_started
     environment:
       - SPRING_CONFIG_IMPORT=optional:configserver:${CONFIG_SERVER_URL}
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:${MYSQL_PORT}/auth_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/auth_db?createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_SERVER}
@@ -85,7 +85,7 @@ services:
 
   user-service:
     # build: ./founderlink-user-service
-    image: sureshcheemala/founderlink-user-service:latest
+    image: sureshcheemala/founderlink-user-service:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     depends_on:
@@ -99,7 +99,7 @@ services:
           condition: service_started
     environment:
       - SPRING_CONFIG_IMPORT=optional:configserver:${CONFIG_SERVER_URL}
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:${MYSQL_PORT}/user_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/user_db?createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_SERVER}
@@ -110,7 +110,7 @@ services:
 
   startup-service:
     # build: ./founderlink-startup-service
-    image: sureshcheemala/founderlink-startup-service:latest
+    image: sureshcheemala/founderlink-startup-service:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     depends_on:
@@ -124,7 +124,7 @@ services:
           condition: service_started
     environment:
       - SPRING_CONFIG_IMPORT=optional:configserver:${CONFIG_SERVER_URL}
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:${MYSQL_PORT}/startup_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/startup_db?createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_SERVER}
@@ -135,7 +135,7 @@ services:
 
   team-service:
     # build: ./founderlink-team-service
-    image: sureshcheemala/founderlink-team-service:latest
+    image: sureshcheemala/founderlink-team-service:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     depends_on:
@@ -149,7 +149,7 @@ services:
           condition: service_started
     environment:
       - SPRING_CONFIG_IMPORT=optional:configserver:${CONFIG_SERVER_URL}
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:${MYSQL_PORT}/team_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/team_db?createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_SERVER}
@@ -160,7 +160,7 @@ services:
 
   investment-service:
     # build: ./founderlink-investment-service
-    image: sureshcheemala/founderlink-investment-service:latest
+    image: sureshcheemala/founderlink-investment-service:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     depends_on:
@@ -174,7 +174,7 @@ services:
           condition: service_started
     environment:
       - SPRING_CONFIG_IMPORT=optional:configserver:${CONFIG_SERVER_URL}
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:${MYSQL_PORT}/investment_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/investment_db?createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=${EUREKA_SERVER}
@@ -185,7 +185,7 @@ services:
 
   notification-service:
     # build: ./founderlink-notification-service
-    image: sureshcheemala/founderlink-notification-service:latest
+    image: sureshcheemala/founderlink-notification-service:${BACKEND_IMAGE_TAG:-latest}
     env_file:
       - .env
     depends_on:
@@ -199,7 +199,7 @@ services:
           condition: service_started
     environment:
       - SPRING_CONFIG_IMPORT=optional:configserver:${CONFIG_SERVER_URL}
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:${MYSQL_PORT}/notification_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/notification_db?createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - SPRING_RABBITMQ_HOST=rabbitmq
@@ -212,7 +212,7 @@ services:
       - micro-net
 
   frontend:
-    image: sureshcheemala/frontend:latest
+    image: sureshcheemala/frontend:${FRONTEND_IMAGE_TAG:-latest}
     ports:
       - "80:80"
     restart: unless-stopped

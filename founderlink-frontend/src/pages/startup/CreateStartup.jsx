@@ -32,8 +32,12 @@ const CreateStartup = () => {
 
   const handleSubmit = async () => {
     setError(""); setSuccess("");
-    if (!form.name || !form.description || !form.industry) {
+    if ([form.name, form.description, form.industry].some(value => !value.trim())) {
       setError("Name, executive summary, and industry are required.");
+      return;
+    }
+    if (form.fundingGoal !== "" && (!Number.isFinite(Number(form.fundingGoal)) || Number(form.fundingGoal) < 0 || Number(form.fundingGoal) >= 1e12)) {
+      setError("Funding goal must be between 0 and 999999999999.99.");
       return;
     }
     try {
@@ -41,7 +45,7 @@ const CreateStartup = () => {
       await createStartup({ ...form, fundingGoal: Number(form.fundingGoal) || 0 });
       setSuccess("Venture successfully published to the marketplace!");
       setTimeout(() => navigate("/my-startups"), 1200);
-    } catch { setError("Failed to initialize venture listing."); }
+    } catch (err) { setError(err.response?.data?.message || "Failed to initialize venture listing."); }
     finally { setLoading(false); }
   };
 
@@ -131,7 +135,7 @@ const CreateStartup = () => {
             <SectionHeader icon={<FiZap />} title="Capital Target" />
             <div className="max-w-sm">
               <Label>Funding Goal (₹)</Label>
-              <input name="fundingGoal" type="number" value={form.fundingGoal} onChange={handleChange} className="input font-bold text-lg" placeholder="e.g. 5000000" />
+              <input name="fundingGoal" type="number" min="0" max="999999999999.99" step="0.01" value={form.fundingGoal} onChange={handleChange} className="input font-bold text-lg" placeholder="e.g. 5000000" />
             </div>
           </section>
 

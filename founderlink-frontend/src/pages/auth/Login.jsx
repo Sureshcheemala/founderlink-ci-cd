@@ -26,11 +26,11 @@ const Login = () => {
     if (!email || !password) { setError("Please enter your credentials."); return; }
     try {
       setLoading(true);
-      const res = await login({ email: email.trim(), password: password.trim() });
+      const res = await login({ email: email.trim(), password });
       dispatch(loginSuccess({
         token: res.data.accessToken,
         refreshToken: res.data.refreshToken,
-        email,
+        email: res.data.email || email.trim(),
         role: res.data.role
       }));
       try {

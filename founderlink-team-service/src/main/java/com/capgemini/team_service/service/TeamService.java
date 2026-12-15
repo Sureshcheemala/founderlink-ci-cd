@@ -16,7 +16,7 @@ public interface TeamService {
 	
 	Team requestToJoin(String email, JoinRequestDTO dto);
 	
-	List<Team> getPendingRequests(Long startupId);
+	List<Team> getPendingRequests(Long startupId, String founderEmail);
 	
 	List<Team> getStartupTeam(Long startupId);
 	
